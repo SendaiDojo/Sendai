@@ -1,0 +1,126 @@
+/* =========================================================
+   Dojo Sendai — Moldura Sendai (index.html#moldura)
+   Usa as variáveis de css/style.css: funciona no claro e no escuro.
+   ========================================================= */
+
+/* a seção "Nossa história", logo abaixo, tem o mesmo fundo e já traz espaço próprio */
+#moldura.section { padding-bottom: 30px; }
+
+.moldura-tool {
+  display: grid; grid-template-columns: auto minmax(0, 540px);
+  justify-content: center; gap: 72px; align-items: center;
+}
+
+/* prévia */
+.moldura-stage { margin: 0; }
+.moldura-box { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.moldura-box::before {
+  content: ""; position: absolute; z-index: 0;
+  inset: 18px -18px -18px 18px; border: 1px solid var(--accent); border-radius: var(--radius);
+}
+.moldura-stage canvas {
+  position: relative; z-index: 1;
+  /* Story/Status 9:16: a altura manda e a largura acompanha (1080x1920) */
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.moldura-stage canvas.has-photo { cursor: grab; touch-action: none; }
+.moldura-stage canvas.is-dragging { cursor: grabbing; }
+.moldura-stage figcaption {
+  max-width: 34ch; margin: 32px auto 0; text-align: center; font-size: 14px; color: var(--muted);
+}
+
+/* painel */
+.moldura-panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 34px; box-shadow: var(--shadow);
+  display: grid; gap: 26px;
+}
+.moldura-label {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0;
+  font: 700 13px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--text);
+}
+.moldura-n {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: var(--sumi); color: #fff; font: 800 15px/1 var(--serif); letter-spacing: 0;
+}
+[data-theme="dark"] .moldura-n { background: var(--red); }
+
+/* envio da foto */
+.moldura-upload { display: flex; flex-wrap: wrap; gap: 12px; }
+.moldura-upload .btn { position: relative; }
+.moldura-upload input[type="file"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0;
+}
+.moldura-upload .btn:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* "Tirar foto" só faz sentido em aparelhos com câmera e toque */
+@media (hover: hover) and (pointer: fine) { .moldura-upload .moldura-cam { display: none; } }
+
+/* escolha da moldura */
+.moldura-frames { border: 0; margin: 0; padding: 0; min-width: 0; }
+.moldura-options { display: grid; gap: 10px; }
+.moldura-opt {
+  position: relative; display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: center;
+  padding: 12px 14px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: border-color .25s, box-shadow .25s;
+}
+.moldura-opt:hover { border-color: var(--muted); }
+.moldura-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.moldura-opt strong { display: block; font-family: var(--serif); font-size: 18px; line-height: 1.3; }
+.moldura-opt small { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.moldura-opt small [lang="ja"] { white-space: nowrap; }
+.moldura-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.moldura-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* miniaturas das molduras */
+.moldura-sw {
+  position: relative; width: 58px; height: 58px; border-radius: 3px; overflow: hidden;
+  background: linear-gradient(135deg, #6f655a, #2a2622);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+}
+.moldura-sw::before, .moldura-sw::after { content: ""; position: absolute; }
+.moldura-sw.sw-enso { background: radial-gradient(circle at 50% 50%, #6f655a 0 15px, #141210 15px 20px, #f2ece2 20px); }
+.moldura-sw.sw-enso::after { width: 11px; height: 11px; border-radius: 50%; background: #b8161d; top: 4px; right: 4px; }
+.moldura-sw.sw-faixa::before { left: 0; right: 0; bottom: 0; height: 15px; background: #b8161d; }
+.moldura-sw.sw-faixa::after { width: 14px; height: 14px; right: 5px; bottom: 9px; background: #d1252c; border: 2px solid #faf7f1; border-radius: 2px; }
+.moldura-sw.sw-washi::before { inset: 0; border: 7px solid #f2ece2; outline: 1px solid #141210; outline-offset: -8px; }
+.moldura-sw.sw-washi::after { width: 18px; height: 18px; right: 3px; bottom: 3px; border-radius: 50%; background: #141210; border: 2px solid #b8161d; }
+
+/* zoom */
+.moldura-zoom-row { display: flex; align-items: center; gap: 14px; }
+.moldura-zoom-row svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.moldura-zoom-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.moldura-reset {
+  flex: none; background: none; border: 0; padding: 6px 2px; cursor: pointer;
+  font: 700 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.moldura-reset:disabled, .moldura-zoom-row input:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ações */
+.moldura-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.moldura-actions .btn { flex: 1 1 180px; justify-content: center; }
+.moldura-actions .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.moldura-actions .btn[hidden] { display: none; }
+.moldura-status { margin: -10px 0 0; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+.moldura-privacy {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0;
+  padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted);
+}
+.moldura-privacy svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--accent); }
+
+@media (max-width: 960px) {
+  .moldura-tool { grid-template-columns: 1fr; gap: 48px; }
+  .moldura-stage { width: 100%; }
+  .moldura-stage canvas { max-height: 80vh; }
+}
+@media (max-width: 640px) {
+  #moldura.section { padding-bottom: 16px; }
+  .moldura-box::before { inset: 10px -10px -10px 10px; }
+  .moldura-panel { padding: 24px 18px; gap: 22px; }
+  .moldura-upload .btn { flex: 1 1 100%; justify-content: center; }
+}
